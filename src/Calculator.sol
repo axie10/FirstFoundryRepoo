@@ -2,17 +2,21 @@
 pragma solidity ^0.8.30;
 
 contract Calculator {
-
     // Variables
     uint256 public result;
     address public admin;
 
     // Events
-    event EventEmitNumber (uint256 num1_, uint256 num2_, uint256 result_, string nameOperation);
+    event EventEmitNumber(
+        uint256 num1_,
+        uint256 num2_,
+        uint256 result_,
+        string nameOperation
+    );
 
     // Modifiers
     modifier OnlyAdmin() {
-        require(msg.sender == admin, 'Not admin user');
+        require(msg.sender == admin, "Not admin user");
         _;
     }
 
@@ -24,28 +28,36 @@ contract Calculator {
     // Functions
 
     // 1. Addition, different form to return value of function
-    function Addition (uint256 num1_, uint256 num2_) public returns (uint256){
+    function Addition(uint256 num1_, uint256 num2_) public returns (uint256) {
         uint256 result_ = num1_ + num2_;
-        emit EventEmitNumber(num1_, num2_, result_, 'Addition');
+        emit EventEmitNumber(num1_, num2_, result_, "Addition");
         return result_;
     }
 
     // 2. Substraction
-    function Substraction (uint256 num1_, uint256 num2_) public returns (uint256 result_){
+    function Substraction(
+        uint256 num1_,
+        uint256 num2_
+    ) public returns (uint256 result_) {
         result_ = num1_ - num2_;
-        emit EventEmitNumber(num1_, num2_, result_,'Substraction');
+        emit EventEmitNumber(num1_, num2_, result_, "Substraction");
     }
 
     // 3. Multiplier
-    function Multiplier (uint256 num1_, uint256 num2_) public returns (uint256 result_){
-        result = num1_ * num2_;
-        emit EventEmitNumber(num1_, num2_, result_, 'Multiplier');
+    function Multiplier(
+        uint256 num1_,
+        uint256 num2_
+    ) public returns (uint256 result_) {
+        result_ = num1_ * num2_;
+        emit EventEmitNumber(num1_, num2_, result_, "Multiplier");
     }
 
     // 4. Division
-    function Division (uint256 num1_, uint256 num2_) public OnlyAdmin returns (uint256 result_){
-        result = num1_ / num2_;
-        emit EventEmitNumber(num1_, num2_, result_, 'Division');
+    function Division(
+        uint256 num1_,
+        uint256 num2_
+    ) public OnlyAdmin returns (uint256 result_) {
+        result_ = num1_ / num2_;
+        emit EventEmitNumber(num1_, num2_, result_, "Division");
     }
-
 }
