@@ -13,8 +13,10 @@ contract CalculatorTest is Test {
     uint256 public result = 100;
     address public admin;
 
-    // U mayúscula, sin "test"
+    // setUp execute before all test, runs by default
     // vm.addr() va aquí dentro
+
+    //* Unit testing
     function setUp() public {
         admin = vm.addr(1);
         calculator_ = new Calculator(result, admin);
@@ -22,29 +24,29 @@ contract CalculatorTest is Test {
 
     function testCheckFirstResultado() public view {
         uint256 r_ = calculator_.result();
-        assert(r_ == result);
+        assert(r_, result);
     }
 
     function testCheckAddition() public {
         uint256 num1_ = 1;
         uint256 num2_ = 1;
         uint256 r_ = calculator_.Addition(num1_, num2_);
-        assert(r_ == num1_ + num2_);
+        assert(r_, num1_ + num2_);
     }
 
     function testCheckSubstraction() public {
         uint256 num1_ = 5;
         uint256 num2_ = 1;
         uint256 r_ = calculator_.Substraction(num1_, num2_);
-        
-        assert(r_ == num1_ - num2_);
+
+        assert(r_, num1_ - num2_);
     }
 
     function testCheckMultiplier() public {
         uint256 num1_ = 4;
         uint256 num2_ = 2;
         uint256 r_ = calculator_.Multiplier(num1_, num2_);
-        assert(r_ == num1_ * num2_);
+        assert(r_, num1_ * num2_);
     }
 
     // Test error comprobation
@@ -62,7 +64,7 @@ contract CalculatorTest is Test {
         uint256 num1_ = 6;
         uint256 num2_ = 2;
         uint256 r_ = calculator_.Division(num1_, num2_);
-        assert(r_ == num1_ / num2_);
+        assert(r_, num1_ / num2_);
     }
 
     function testCheckDivisionNotImperson() public {
@@ -70,9 +72,8 @@ contract CalculatorTest is Test {
         uint256 num1_ = 6;
         uint256 num2_ = 2;
         vm.expectRevert();
-        uint256 r_ = calculator_.Division(num1_, num2_);
+        calculator_.Division(num1_, num2_);
     }
-
 
     // If the result of the division is a decimal number, round it down.
     function testCheckDivisionRevert() public {
@@ -83,7 +84,7 @@ contract CalculatorTest is Test {
         uint256 num2_ = 2;
         // Function to wait that the test revert not admin
         vm.expectRevert();
-        uint256 r_ = calculator_.Division(num1_, num2_);
+        calculator_.Division(num1_, num2_);
     }
 
     function testCheckDivisionRevertZero() public {
@@ -93,6 +94,25 @@ contract CalculatorTest is Test {
         uint256 num2_ = 0;
         // Function test revert because division to zero
         vm.expectRevert();
-        uint256 r_ = calculator_.Division(num1_, num2_);
+        calculator_.Division(num1_, num2_);
+    }
+
+    //* Fuzzing testing = random inputs
+    function testFuzzingDivision(uint256 num1_, uint256 num2_) public {
+        vm.prank(admin);
+        if (num2_ == 0) {
+            vm.expectRevert();
+            // return 0;
+        }
+        calculator_.Division(num1_, num2_);
+    }
+
+    function testFuzzingMultiplier(uint256 num1_, uint256 num2_) public {
+        // bound() generate num into a range, i this case -> 0 - uint128.max
+        num1_ = bound(num1_, 0, type(uint128).max);
+        num2_ = bound(num2_, 0, type(uint128).max);
+
+        uint256 r_ = calculator_.Multiplier(num1_, num2_);
+        assertEq(r_, num1_ * num2_);
     }
 }
